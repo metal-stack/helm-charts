@@ -14,6 +14,9 @@ stringData:
   redis_password: {{ .Values.metal_apiserver.redis.password }}
   session_secret: {{ .Values.metal_apiserver.session_secret }}
   rethinkdb_password: {{ .Values.metal_apiserver.db.password }}
+{{- if .Values.metal_apiserver.bmc.superuser.enabled }}
+  bmc_superuser_password: {{ .Values.metal_apiserver.bmc.superuser.password }}
+{{- end }}
 {{- if .Values.metal_apiserver.auditing }}
 {{- if and .Values.metal_apiserver.auditing.timescaledb .Values.metal_apiserver.auditing.timescaledb.enabled }}
   timescaledb_password: {{ .Values.metal_apiserver.auditing.timescaledb.password }}

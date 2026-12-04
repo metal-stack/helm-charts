@@ -241,6 +241,10 @@ metal_apiserver:
   redis:
     addr:
     password:
+  bmc:
+    superuser:
+      enabled: false
+      password: change-me
   auditing:
     search_backend: timescaledb
     timescaledb:

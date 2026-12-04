@@ -61,6 +61,13 @@ spec:
                 name: metal-apiserver
           - name: SECURE_COOKIE
             value: "{{ .Values.metal_apiserver.secure_cookie }}"
+{{- if .Values.metal_apiserver.bmc.superuser.enabled }}
+          - name: BMC_SUPER_USER_PASSWORD
+            valueFrom:
+              secretKeyRef:
+                name: metal-apiserver
+                key: bmc_superuser_password
+{{- end }}
           - name: REDIS_PASSWORD
             valueFrom:
               secretKeyRef:
