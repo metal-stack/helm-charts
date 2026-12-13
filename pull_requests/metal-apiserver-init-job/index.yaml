@@ -3,9 +3,9 @@ entries:
   csi-driver-lvm:
   - apiVersion: v1
     appVersion: v0.9.0
-    created: "2026-12-13T09:42:55.167785954Z"
+    created: "2026-12-13T09:49:21.863986316Z"
     description: local persistend storage for lvm
-    digest: 3e6eeec605a253c02fbf9520d2a282e833793336ec0c60b6836ef1261ea9e174
+    digest: 96334bc7c7a84495328625670a00892b5bc300f2130f6753870307d1718e04e1
     home: https://metal-stack.io
     keywords:
     - storage
@@ -20,9 +20,9 @@ entries:
   metal-control-plane:
   - apiVersion: v1
     appVersion: "1.0"
-    created: "2026-12-13T09:42:55.169119254Z"
+    created: "2026-12-13T09:49:21.866382166Z"
     description: A Helm chart for deploying the metal control plane in K8s
-    digest: dd7dc142566a8e2d08d73f8869925fdf5ae723db09a979853b73da23abf7485b
+    digest: d0a32fac8796d0337374225da68fac9e5719fb55fb0778446c9236a66393c81f
     name: metal-control-plane
     urls:
     - https://metal-stack.github.io/helm-charts/pull_requests/metal-apiserver-init-job/metal-control-plane-0.9.10.tgz
@@ -30,12 +30,12 @@ entries:
   postgreslet:
   - apiVersion: v2
     appVersion: v0.27.4
-    created: "2026-12-13T09:42:55.16990492Z"
+    created: "2026-12-13T09:49:21.867567888Z"
     description: A Helm chart for deploying the Postgres Controller aka Postgreslet
-    digest: 10975ef8aa31bdc7abe64b1170f2da3de7040adea840e70957b9940d2874362f
+    digest: aa04efcd38f467e257ed84ccca2e29051a6d11244645878f19370967272e20b1
     name: postgreslet
     type: application
     urls:
     - https://metal-stack.github.io/helm-charts/pull_requests/metal-apiserver-init-job/postgreslet-0.23.2.tgz
     version: 0.23.2
-generated: "2026-12-13T09:42:55.166732628Z"
+generated: "2026-12-13T09:49:21.863063546Z"
