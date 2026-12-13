@@ -190,6 +190,89 @@ spec:
   selector:
     app: metal-apiserver
 
+{{- if .Values.metal_apiserver.database_jobs_enabled }}
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: metal-apiserver-migrate-db
+  labels:
+    job: metal-apiserver-migrate-db
+  annotations:
+    "helm.sh/hook": post-install,post-upgrade
+    "helm.sh/hook-weight": "0"
+    "helm.sh/hook-delete-policy": before-hook-creation
+spec:
+  template:
+    metadata:
+      name: metal-apiserver-migrate-db
+      labels:
+        job: metal-apiserver-migrate-db
+    spec:
+{{- if .Values.metal_registry_auth_enabled }}
+      imagePullSecrets:
+      - name: metal-apiserver-registry-credentials
+{{- end }}
+      restartPolicy: Never
+      containers:
+      - name: migration
+        image: {{ .Values.images.metal_apiserver.image }}:{{ .Values.images.metal_apiserver.tag }}
+        imagePullPolicy: {{ .Values.images.metal_apiserver.imagePullPolicy }}
+        args:
+          - datastore
+          - migrate
+          - --log-level={{ .Values.metal_apiserver.log_level }}
+          - --rethinkdb-addresses={{ join "," .Values.metal_apiserver.db.addresses }}
+        env:
+          - name: RETHINKDB_PASSWORD
+            value: {{ .Values.metal_apiserver.db.password }}
+            # valueFrom:
+            #   secretKeyRef:
+            #     key: rethinkdb_password
+            #     name: metal-apiserver
+
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: metal-apiserver-initdb
+  labels:
+    job: metal-apiserver-initdb
+  annotations:
+    "helm.sh/hook": pre-install,pre-upgrade
+    "helm.sh/hook-weight": "0"
+    "helm.sh/hook-delete-policy": before-hook-creation
+spec:
+  template:
+    metadata:
+      name: metal-apiserver-initdb
+      labels:
+        job: metal-apiserver-initdb
+    spec:
+{{- if .Values.metal_registry_auth_enabled }}
+      imagePullSecrets:
+      - name: metal-apiserver-registry-credentials
+{{- end }}
+      restartPolicy: Never
+      enableServiceLinks: False
+      containers:
+      - name: initdb
+        image: {{ .Values.images.metal_apiserver.image }}:{{ .Values.images.metal_apiserver.tag }}
+        imagePullPolicy: {{ .Values.images.metal_apiserver.imagePullPolicy }}
+        args:
+          - datastore
+          - init
+          - --log-level={{ .Values.metal_apiserver.log_level }}
+          - --rethinkdb-addresses={{ join "," .Values.metal_apiserver.db.addresses }}
+        env:
+          - name: RETHINKDB_PASSWORD
+            value: {{ .Values.metal_apiserver.db.password }}
+            # valueFrom:
+            #   secretKeyRef:
+            #     key: rethinkdb_password
+            #     name: metal-apiserver
+{{- end }}
+
 {{- if .Values.metal_apiserver.housekeeping_cronjobs_enabled }}
 ---
 apiVersion: batch/v1
