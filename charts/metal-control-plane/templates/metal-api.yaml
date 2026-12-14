@@ -283,6 +283,8 @@ spec:
     targetPort: 2112
   selector:
     app: metal-api
+
+{{- if not .Values.metal_apiserver.database_jobs_enabled }}
 ---
 apiVersion: batch/v1
 kind: Job
@@ -320,6 +322,8 @@ spec:
           value: {{ .Values.metal_api.db_address }}
         - name: METAL_API_DB_PASSWORD
           value: {{ .Values.metal_api.db_password }}
+{{- end }}
+
 ---
 apiVersion: v1
 kind: ConfigMap
@@ -434,6 +438,8 @@ spec:
               path: sizeimageconstraints.yaml
             - key: size_reservations.yaml
               path: size_reservations.yaml
+
+{{- if not .Values.metal_apiserver.database_jobs_enabled }}
 ---
 apiVersion: batch/v1
 kind: Job
@@ -471,6 +477,7 @@ spec:
           value: {{ .Values.metal_api.db_address }}
         - name: METAL_API_DB_PASSWORD
           value: {{ .Values.metal_api.db_password }}
+{{- end }}
 
 {{- if not .Values.metal_apiserver.housekeeping_cronjobs_enabled }}
 ---
