@@ -192,6 +192,23 @@ spec:
 
 {{- if .Values.metal_apiserver.database_jobs_enabled }}
 ---
+# pre-install hooks run before the regular release resources (like the metal-apiserver secret) are created,
+# so the database jobs need their own secret which is deployed as a hook with a lower weight than the jobs.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: metal-apiserver-db-jobs
+  labels:
+    app: metal-apiserver
+  annotations:
+    "helm.sh/hook": pre-install,pre-upgrade
+    "helm.sh/hook-weight": "-1"
+    "helm.sh/hook-delete-policy": before-hook-creation
+type: Opaque
+stringData:
+  rethinkdb_password: {{ .Values.metal_apiserver.db.password | quote }}
+
+---
 apiVersion: batch/v1
 kind: Job
 metadata:
@@ -225,11 +242,10 @@ spec:
           - --rethinkdb-addresses={{ join "," .Values.metal_apiserver.db.addresses }}
         env:
           - name: RETHINKDB_PASSWORD
-            value: {{ .Values.metal_apiserver.db.password }}
-            # valueFrom:
-            #   secretKeyRef:
-            #     key: rethinkdb_password
-            #     name: metal-apiserver
+            valueFrom:
+              secretKeyRef:
+                key: rethinkdb_password
+                name: metal-apiserver-db-jobs
 
 ---
 apiVersion: batch/v1
@@ -266,11 +282,10 @@ spec:
           - --rethinkdb-addresses={{ join "," .Values.metal_apiserver.db.addresses }}
         env:
           - name: RETHINKDB_PASSWORD
-            value: {{ .Values.metal_apiserver.db.password }}
-            # valueFrom:
-            #   secretKeyRef:
-            #     key: rethinkdb_password
-            #     name: metal-apiserver
+            valueFrom:
+              secretKeyRef:
+                key: rethinkdb_password
+                name: metal-apiserver-db-jobs
 {{- end }}
 
 {{- if .Values.metal_apiserver.housekeeping_cronjobs_enabled }}
