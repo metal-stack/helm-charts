@@ -221,6 +221,7 @@ metal_apiserver:
   enabled: true
   housekeeping_cronjobs_enabled: true
   database_jobs_enabled: true
+  release_version:
   replicas: 1
   log_level: info
   url:
