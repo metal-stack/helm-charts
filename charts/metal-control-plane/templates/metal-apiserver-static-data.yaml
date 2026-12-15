@@ -58,6 +58,11 @@ data:
     ---
     {{ toYaml $data | nindent 4 }}
 {{ end }}
+  environment.yaml: |
+    ---
+{{ if .Values.metal_apiserver.static_data.data.environment }}
+    {{ toYaml .Values.metal_apiserver.static_data.data.environment | nindent 4 }}
+{{ end }}
 ---
 apiVersion: batch/v1
 kind: Job
@@ -98,6 +103,8 @@ spec:
           - -c
           - |
               set -exu
+
+              /metalctl admin environment apply -f /static-data/environment.yaml
 
               # admin resources
               /metalctl admin partition apply -f /static-data/partitions.yaml

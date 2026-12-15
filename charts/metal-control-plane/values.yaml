@@ -285,6 +285,7 @@ metal_apiserver:
       networks: []
       ips: []
       filesystemlayouts: []
+      environment:
 
   rateLimit:
     maxRequestsPerMinute: 1000
