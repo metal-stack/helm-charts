@@ -221,6 +221,7 @@ metal_apiserver:
   enabled: true
   housekeeping_cronjobs_enabled: true
   database_jobs_enabled: true
+  release_version:
   replicas: 1
   log_level: info
   url:
@@ -284,6 +285,7 @@ metal_apiserver:
       networks: []
       ips: []
       filesystemlayouts: []
+      environment:
 
   rateLimit:
     maxRequestsPerMinute: 1000

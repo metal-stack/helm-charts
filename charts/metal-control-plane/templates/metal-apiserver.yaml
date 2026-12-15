@@ -54,6 +54,14 @@ spec:
             port: 8080
           initialDelaySeconds: 10
         env:
+{{- if .Values.metal_apiserver.release_version }}
+          - name: METAL_STACK_RELEASE_VERSION
+            value: "{{ .Values.metal_apiserver.release_version }}"
+{{- end }}
+{{- if .Values.metal_console.enabled }}
+          - name: METAL_CONSOLE_PORT
+            value: "{{ .Values.ports.metal_console }}"
+{{- end }}
           - name: SESSION_SECRET
             valueFrom:
               secretKeyRef:
@@ -121,6 +129,7 @@ spec:
           - --log-level={{ .Values.metal_apiserver.log_level }}
           - --http-server-endpoint=0.0.0.0:8080
           - --metric-server-endpoint=0.0.0.0:2112
+          - --tenant-apiserver-baseurl={{ .Values.metal_apiserver.tenant_apiserver_baseurl }}
           - --tenant-apiserver-baseurl={{ .Values.metal_apiserver.tenant_apiserver_baseurl }}
 {{- if and .Values.metal_apiserver.auditing .Values.metal_apiserver.auditing.timescaledb .Values.metal_apiserver.auditing.timescaledb.enabled }}
           - --auditing-timescaledb-enabled=true
