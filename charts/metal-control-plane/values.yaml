@@ -136,6 +136,7 @@ ports:
   tenant_apiserver: 8080
   tenant_apiserver_metrics: 2113
   metal_console: 10001
+  metal_console_grpc: 8080
   ipam: 9090
   ipam_metrics: 2112
 
@@ -375,6 +376,20 @@ tenant_apiserver:
 metal_console:
   enabled: false
   replicas: 3
+  # legacy_fallback allows metal-console to connect to metal-bmc directly
+  # for partitions where no metal-bmc has opened a console stream
+  legacy_fallback: true
+  # HTTPRoute for the console streams opened by metal-bmc.
+  # When attached to the same hostname as the metal-apiserver HTTPRoute, only the
+  # ConsoleService paths are routed to metal-console.
+  httpRoute:
+    enabled: false
+    hostnames: []
+    annotations: {}
+    parentRefs: []
+    #   - name: metal-gateway
+    #     namespace: gateway-system
+    #     sectionName: https
   tcpRoute:
     enabled: false
     annotations: {}
