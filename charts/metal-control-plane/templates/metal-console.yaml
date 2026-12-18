@@ -52,6 +52,10 @@ spec:
         env:
         - name: METAL_CONSOLE_PORT
           value: "10001"
+        - name: METAL_CONSOLE_GRPC_PORT
+          value: "8080"
+        - name: METAL_CONSOLE_LEGACY_FALLBACK
+          value: {{ .Values.metal_console.legacy_fallback | quote }}
         - name: METAL_CONSOLE_METAL_API_URL
           value: http://metal-api:{{ .Values.ports.metal_api }}{{ .Values.metal_api.base_path }}
 {{ if .Values.metal_apiserver.enabled }}
@@ -73,6 +77,7 @@ spec:
 {{- end }}
         ports:
         - containerPort: 10001
+        - containerPort: 8080
 {{- if .Values.set_resource_limits }}
         resources:
 {{ toYaml .Values.resources.metal_console | indent 10 }}
@@ -101,6 +106,10 @@ spec:
   - name: "{{ .Values.ports.metal_console }}"
     port: {{ .Values.ports.metal_console }}
     targetPort: 10001
+  - name: "{{ .Values.ports.metal_console_grpc }}"
+    port: {{ .Values.ports.metal_console_grpc }}
+    targetPort: 8080
+    appProtocol: kubernetes.io/h2c
   selector:
     app: metal-console
 {{- if .Values.pod_disruption_budget.metal_console.enabled }}
@@ -114,6 +123,34 @@ spec:
   selector:
     matchLabels:
       app: metal-console
+{{- end }}
+{{- if .Values.metal_console.httpRoute.enabled }}
+---
+apiVersion: gateway.networking.k8s.io/v1
+# metal-bmc opens connectrpc streams to metal-console, therefore a HTTPRoute is used
+kind: HTTPRoute
+metadata:
+  name: metal-console
+  {{- with .Values.metal_console.httpRoute.annotations }}
+  annotations:
+{{ toYaml . | indent 4 }}
+  {{- end }}
+spec:
+  parentRefs:
+{{ toYaml .Values.metal_console.httpRoute.parentRefs | indent 4 }}
+  hostnames:
+{{ toYaml .Values.metal_console.httpRoute.hostnames | indent 4 }}
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: "/metalstack.infra.v2.ConsoleService/"
+      backendRefs:
+        - name: metal-console
+          port: {{ .Values.ports.metal_console_grpc }}
+      # console streams are long-standing and kept alive by metal-console, they must not be interrupted by the gateway
+      timeouts:
+        request: 0s
 {{- end }}
 {{- if .Values.metal_console.tcpRoute.enabled }}
 ---
